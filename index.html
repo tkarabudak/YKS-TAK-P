@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YKS Öğrenci Takip Sistemi</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial;margin:0;background:#f3f6fa;color:#17212b}header{background:#123b63;color:#fff;padding:18px 5%}header h1{margin:0}nav{display:flex;gap:6px;overflow:auto;padding:10px 5%;background:#fff}.tab{padding:10px 14px;border:0;border-radius:7px;white-space:nowrap}.active{background:#123b63;color:#fff}.page{display:none;padding:20px 5%;max-width:1450px;margin:auto}.show{display:block}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card,.panel{background:#fff;padding:16px;border-radius:10px;box-shadow:0 2px 10px #0001}.card b{display:block;font-size:26px;margin-top:8px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}form{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.field{display:flex;flex-direction:column;gap:5px}.field input,.field select{padding:9px;border:1px solid #ccd5df;border-radius:6px}.primary{background:#123b63;color:#fff;padding:10px;border:0;border-radius:7px}table{width:100%;border-collapse:collapse;margin-top:15px}th,td{padding:8px;border-bottom:1px solid #ddd;text-align:left;font-size:13px}th{background:#123b63;color:#fff}.green{background:#d9ead3}.yellow{background:#fff2cc}.red{background:#f4cccc}.subject-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:15px}.subject-tabs button{padding:9px 12px;border:0;border-radius:7px;background:#edf2f7}.subject-tabs button.sel{background:#123b63;color:white}@media(max-width:750px){.cards,form{grid-template-columns:1fr 1fr}.page{padding:15px 3%}}@media(max-width:500px){.cards,form{grid-template-columns:1fr}table{min-width:800px}.panel{overflow:auto}}
+</style></head>
+<body>
+<header><h1>YKS Öğrenci Takip Sistemi</h1><p>TYT • AYT • Konu • Soru • Deneme • Rapor</p></header>
+<nav>
+<button class="tab active" onclick="show('dash',this)">Dashboard</button>
+<button class="tab" onclick="show('daily',this)">Günlük Çalışma</button>
+<button class="tab" onclick="show('exam',this)">Denemeler</button>
+<button class="tab" onclick="show('topics',this)">TYT–AYT Konuları</button>
+<button class="tab" onclick="show('wrong',this)">Yanlış Analizi</button>
+<button class="tab" onclick="show('report',this)">Raporlar</button>
+</nav>
+
+<section id="dash" class="page show"><h2>Genel Durum</h2>
+<div class="cards"><div class="card">TYT Son Net<b id="tyt">—</b></div><div class="card">AYT Son Net<b id="ayt">—</b></div><div class="card">Toplam Soru<b id="qs">0</b></div><div class="card">Çalışma<b id="hrs">0 sa</b></div></div>
+<div class="panel" style="margin-top:15px">
+<h3>🎯 Hedef Net – Gerçekleşen Net</h3>
+<div class="grid">
+<div class="field">TYT Hedef Net<input id="tytTarget" type="number" step=".25" placeholder="Örn. 100"></div>
+<div class="field">AYT Hedef Net<input id="aytTarget" type="number" step=".25" placeholder="Örn. 65"></div>
+<div class="field">Hedef Tarihi<input id="targetDate" type="date"></div>
+</div>
+<button class="primary" onclick="saveTargets()" style="margin-top:10px">Hedefleri Kaydet</button>
+<table id="targetTable"></table>
+</div>
+<div class="panel" style="margin-top:15px"><h3>Net Gelişimi</h3><canvas id="chart" width="900" height="300"></canvas></div></section>
+
+<section id="daily" class="page"><h2>Günlük Çalışma</h2><div class="panel"><form id="df">
+<div class="field">Tarih<input type="date" name="date" required></div>
+<div class="field">Ders<select id="dailySubject" name="subject"></select></div>
+<div class="field">Konu<select id="dailyTopic" name="topic" required><option value="">Önce ders seçiniz</option></select></div>
+<div class="field">Kaynak Kitap<select id="sourceBook" name="source"><option value="">Kaynak seçiniz</option><option>345 Yayınları</option><option>3D Yayınları</option><option>Bilgi Sarmal</option><option>Orijinal</option><option>Apotemi</option><option>Karekök</option><option>Palme</option><option>Limit</option><option>Hız ve Renk</option><option>Diğer</option></select></div>
+<div class="field">Kitap / Kaynak Adı<input name="sourceName" placeholder="Örn. 3D AYT Matematik"></div>
+<div class="field">Test<input name="test" placeholder="Örn. Test 8"></div>
+<div class="field">Soru<input type="number" name="q" value="0"></div>
+<div class="field">Doğru<input type="number" name="c" value="0"></div>
+<div class="field">Yanlış<input type="number" name="w" value="0"></div>
+<div class="field">Süre (dk)<input type="number" name="m" value="0"></div>
+<div class="field">Hata Türü<select name="e"><option></option><option>Konu</option><option>Dikkat</option><option>İşlem</option><option>Yöntem</option><option>Süre</option></select></div>
+<button class="primary">Kaydet</button></form></div><div class="panel"><table id="dt"></table></div></section>
+
+<section id="exam" class="page"><h2>Deneme Takibi</h2><div class="panel"><form id="ef">
+<div class="field">Tarih<input type="date" name="date" required></div><div class="field">Deneme<input name="name" required></div><div class="field">Tür<select name="type"><option>TYT</option><option>AYT</option></select></div>
+<div class="field">Türkçe<input type="number" step=".25" name="tr" value="0"></div><div class="field">Sosyal<input type="number" step=".25" name="so" value="0"></div><div class="field">TYT Matematik<input type="number" step=".25" name="tm" value="0"></div><div class="field">TYT Fen<input type="number" step=".25" name="tf" value="0"></div>
+<div class="field">AYT Matematik<input type="number" step=".25" name="am" value="0"></div><div class="field">Fizik<input type="number" step=".25" name="fi" value="0"></div><div class="field">Kimya<input type="number" step=".25" name="ki" value="0"></div><div class="field">Biyoloji<input type="number" step=".25" name="bi" value="0"></div>
+<button class="primary">Kaydet</button></form></div><div class="panel"><table id="et"></table></div></section>
+
+<section id="topics" class="page"><h2>TYT–AYT Konu Takibi</h2>
+<div class="panel"><div class="subject-tabs" id="subjectTabs"></div><div id="topicSummary"></div><table id="tt"></table></div></section>
+
+<section id="wrong" class="page"><h2>Yanlış Analizi</h2><div class="panel"><table id="wt"></table></div></section>
+<section id="report" class="page"><h2>Raporlar</h2><div class="panel" id="rp"></div><button class="primary" onclick="window.print()">PDF / Yazdır</button></section>
+
+<script>
+const SUBJECTS=["TYT Türkçe","TYT Matematik","TYT Geometri","TYT Fizik","TYT Kimya","TYT Biyoloji","TYT Tarih","TYT Coğrafya","TYT Felsefe","TYT Din Kültürü","AYT Matematik","AYT Fizik","AYT Kimya","AYT Biyoloji"];
+const TOPICS={
+"TYT Türkçe":["Sözcükte Anlam","Cümlede Anlam","Paragraf","Ses Bilgisi","Yazım Kuralları","Noktalama İşaretleri","Sözcük Türleri","Fiiller","Fiilimsi","Cümlenin Ögeleri","Cümle Türleri","Anlatım Bozuklukları"],
+"TYT Matematik":["Temel Kavramlar","Sayı Basamakları","Bölme-Bölünebilme","EBOB-EKOK","Rasyonel Sayılar","Mutlak Değer","Üslü Sayılar","Köklü Sayılar","Oran-Orantı","Denklem Çözme","Problemler","Kümeler","Mantık","Fonksiyonlar","Permütasyon","Kombinasyon","Olasılık","İstatistik"],
+"TYT Geometri":["Doğruda Açılar","Üçgende Açılar","Üçgende Alan","Üçgende Benzerlik","Dörtgenler","Çokgenler","Çember ve Daire","Analitik Geometri","Katı Cisimler"],
+"TYT Fizik":["Fizik Bilimine Giriş","Madde ve Özellikleri","Hareket ve Kuvvet","Enerji","Isı ve Sıcaklık","Elektrik","Manyetizma","Basınç","Optik","Dalgalar"],
+"TYT Kimya":["Kimya Bilimi","Atom ve Periyodik Sistem","Kimyasal Türler","Kimyasal Hesaplamalar","Karışımlar","Asit-Baz-Tuz","Kimya Her Yerde"],
+"TYT Biyoloji":["Canlıların Ortak Özellikleri","Temel Bileşikler","Hücre","Sınıflandırma","Hücre Bölünmeleri","Kalıtım","Ekosistem","Bitki Biyolojisi"],
+"TYT Tarih":["Tarih ve Zaman","İlk Türk Devletleri","İslamiyet ve Türkler","Osmanlı Tarihi","Milli Mücadele","Atatürkçülük ve İnkılaplar","20. Yüzyıl Türkiye"],
+"TYT Coğrafya":["Doğa ve İnsan","Harita Bilgisi","İklim Bilgisi","Yer Şekilleri","Nüfus ve Yerleşme","Ekonomik Faaliyetler","Bölgeler","Doğal Afetler"],
+"TYT Felsefe":["Felsefeyi Tanıma","Bilgi Felsefesi","Bilim Felsefesi","Ahlak Felsefesi","Sanat Felsefesi","Din Felsefesi","Siyaset Felsefesi"],
+"TYT Din Kültürü":["Bilgi ve İnanç","Din ve İslam","Ahlak ve Değerler","Hz. Muhammed","Vahiy ve Akıl","İslam ve Bilim","Anadolu'da İslam"],
+"AYT Matematik":["Fonksiyonlar","Polinomlar","İkinci Dereceden Denklemler","Parabol","Eşitsizlikler","Trigonometri","Karmaşık Sayılar","Logaritma","Diziler","Permütasyon-Kombinasyon-Binom","Olasılık","Limit","Türev","İntegral","Analitik Geometri"],
+"AYT Fizik":["Vektörler","Kuvvet ve Hareket","Newton Kanunları","İş-Güç-Enerji","İtme-Momentum","Tork-Denge","Elektrik Alan","Elektriksel Potansiyel","Manyetik Alan","İndüksiyon","Alternatif Akım","Çembersel Hareket","Basit Harmonik Hareket","Dalga Mekaniği","Atom Fiziği","Modern Fizik"],
+"AYT Kimya":["Modern Atom Teorisi","Gazlar","Sıvı Çözeltiler","Kimyasal Tepkimelerde Enerji","Kimyasal Tepkimelerde Hız","Kimyasal Denge","Asit-Baz Dengesi","Çözünürlük Dengesi","Elektrokimya","Organik Kimyaya Giriş","Organik Bileşikler"],
+"AYT Biyoloji":["Sinir Sistemi","Endokrin Sistem","Duyu Organları","Destek ve Hareket","Sindirim","Dolaşım","Solunum","Üriner Sistem","Üreme ve Embriyonik Gelişim","Ekoloji","Nükleik Asitler","Genetik Şifre ve Protein Sentezi","Canlılarda Enerji Dönüşümleri","Fotosentez","Bitki Biyolojisi","Bitki Hareketleri","Canlılar ve Çevre"]
+};
+let D=JSON.parse(localStorage.D||"[]"),E=JSON.parse(localStorage.E||"[]"),selectedSubject="TYT Matematik";
+
+function show(id,b){document.querySelectorAll(".page").forEach(x=>x.classList.remove("show"));document.getElementById(id).classList.add("show");document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");render()}
+function addDays(s,n){let d=new Date(s+"T00:00:00");d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+function stats(topic){let r=D.filter(x=>x.topic===topic),q=r.reduce((a,x)=>a+x.q,0),c=r.reduce((a,x)=>a+x.c,0),w=r.reduce((a,x)=>a+x.w,0),p=q?c/q:0;return{q,c,w,p,status:q===0?"Başlanmadı":p>=.85?"Yeşil":p>=.7?"Sarı":"Kırmızı"}}
+function renderSubjects(){
+ const el=document.getElementById("subjectTabs"); el.innerHTML="";
+ Object.keys(TOPICS).forEach(s=>{
+   const b=document.createElement("button");
+   b.textContent=s; b.className=s===selectedSubject?"sel":"";
+   b.addEventListener("click",()=>{selectedSubject=s;renderTopics();});
+   el.appendChild(b);
+ });
+}
+function renderTopics(){renderSubjects();let ts=TOPICS[selectedSubject],rows=ts.map((t,i)=>{let v=stats(t),last=D.filter(x=>x.topic===t).sort((a,b)=>b.date.localeCompare(a.date))[0],cls=v.status==="Yeşil"?"green":v.status==="Sarı"?"yellow":v.status==="Kırmızı"?"red":"";return `<tr class="${cls}"><td>${i+1}</td><td><b>${t}</b></td><td>${v.q}</td><td>${v.c}</td><td>${v.w}</td><td>${v.q?(v.p*100).toFixed(0)+"%":"—"}</td><td>${v.status}</td><td>${last?addDays(last.date,1):"—"}</td><td>${last?addDays(last.date,7):"—"}</td><td>${last?addDays(last.date,30):"—"}</td></tr>`}).join("");document.getElementById("topicSummary").innerHTML=`<p><b>${selectedSubject}</b> • ${ts.length} konu</p><p>🟢 ≥85% &nbsp; 🟡 70–84% &nbsp; 🔴 &lt;70%</p>`;;document.getElementById("tt").innerHTML="<tr><th>#</th><th>Konu</th><th>Soru</th><th>Doğru</th><th>Yanlış</th><th>Başarı</th><th>Durum</th><th>24 Saat</th><th>7 Gün</th><th>30 Gün</th></tr>"+rows}
+
+const dailySubject=document.getElementById("dailySubject");
+const dailyTopic=document.getElementById("dailyTopic");
+dailySubject.innerHTML=SUBJECTS.map(s=>`<option value="${s}">${s}</option>`).join("");
+function updateDailyTopics(){
+ const s=dailySubject.value, list=TOPICS[s]||[];
+ dailyTopic.innerHTML='<option value="">Konu seçiniz</option>'+list.map(t=>`<option value="${t}">${t}</option>`).join("");
+}
+dailySubject.addEventListener("change",updateDailyTopics);
+updateDailyTopics();
+df.onsubmit=e=>{e.preventDefault();let o=Object.fromEntries(new FormData(df));["q","c","w","m"].forEach(k=>o[k]=+o[k]);o.net=o.c-o.w*.25;D.unshift(o);localStorage.D=JSON.stringify(D);df.reset();render()};
+ef.onsubmit=e=>{e.preventDefault();let o=Object.fromEntries(new FormData(ef));["tr","so","tm","tf","am","fi","ki","bi"].forEach(k=>o[k]=+o[k]);o.tyt=o.tr+o.so+o.tm+o.tf;o.ayt=o.am+o.fi+o.ki+o.bi;E.unshift(o);localStorage.E=JSON.stringify(E);ef.reset();render()};
+
+
+let TARGETS=JSON.parse(localStorage.TARGETS||'{"tyt":0,"ayt":0,"date":""}');
+function saveTargets(){
+ TARGETS.tyt=+(document.getElementById("tytTarget").value||0);
+ TARGETS.ayt=+(document.getElementById("aytTarget").value||0);
+ TARGETS.date=document.getElementById("targetDate").value||"";
+ localStorage.TARGETS=JSON.stringify(TARGETS);
+ renderTargets();
+}
+function renderTargets(){
+ document.getElementById("tytTarget").value=TARGETS.tyt||"";
+ document.getElementById("aytTarget").value=TARGETS.ayt||"";
+ document.getElementById("targetDate").value=TARGETS.date||"";
+ let t=E.find(x=>x.type==="TYT"), a=E.find(x=>x.type==="AYT");
+ let tv=t?t.tyt:0,av=a?a.ayt:0;
+ let tg=TARGETS.tyt?((tv/TARGETS.tyt)*100):0, ag=TARGETS.ayt?((av/TARGETS.ayt)*100):0;
+ let td=TARGETS.tyt?(tv>=TARGETS.tyt?"🟢 Hedef aşıldı":"🟡 "+(TARGETS.tyt-tv).toFixed(2)+" net kaldı"):"Hedef girilmedi";
+ let ad=TARGETS.ayt?(av>=TARGETS.ayt?"🟢 Hedef aşıldı":"🟡 "+(TARGETS.ayt-av).toFixed(2)+" net kaldı"):"Hedef girilmedi";
+ document.getElementById("targetTable").innerHTML=
+ "<tr><th>Sınav</th><th>Hedef</th><th>Gerçekleşen</th><th>İlerleme</th><th>Durum</th></tr>"+
+ `<tr><td>TYT</td><td>${TARGETS.tyt||"—"}</td><td>${tv.toFixed(2)}</td><td>${TARGETS.tyt?Math.min(tg,100).toFixed(0)+"%":"—"}</td><td>${td}</td></tr>`+
+ `<tr><td>AYT</td><td>${TARGETS.ayt||"—"}</td><td>${av.toFixed(2)}</td><td>${TARGETS.ayt?Math.min(ag,100).toFixed(0)+"%":"—"}</td><td>${ad}</td></tr>`+
+ `<tr><td>Hedef Tarihi</td><td colspan="4">${TARGETS.date||"Belirlenmedi"}</td></tr>`;
+}
+function render(){renderTargets();renderTopics();document.getElementById("qs").textContent=D.reduce((a,x)=>a+x.q,0);document.getElementById("hrs").textContent=(D.reduce((a,x)=>a+x.m,0)/60).toFixed(1)+" sa";let t=E.find(x=>x.type==="TYT"),a=E.find(x=>x.type==="AYT");document.getElementById("tyt").textContent=t?t.tyt.toFixed(2):"—";document.getElementById("ayt").textContent=a?a.ayt.toFixed(2):"—";document.getElementById("dt").innerHTML="<tr><th>Tarih</th><th>Ders</th><th>Konu</th><th>Kaynak</th><th>Test</th><th>Soru</th><th>Doğru</th><th>Yanlış</th><th>Net</th></tr>"+D.slice(0,30).map(x=>`<tr><td>${x.date}</td><td>${x.subject}</td><td>${x.topic}</td><td>${x.sourceName||x.source||"—"}</td><td>${x.test||"—"}</td><td>${x.q}</td><td>${x.c}</td><td>${x.w}</td><td>${x.net.toFixed(2)}</td></tr>`).join("");document.getElementById("et").innerHTML="<tr><th>Tarih</th><th>Deneme</th><th>Tür</th><th>TYT Net</th><th>AYT Net</th></tr>"+E.map(x=>`<tr><td>${x.date}</td><td>${x.name}</td><td>${x.type}</td><td>${x.tyt.toFixed(2)}</td><td>${x.ayt.toFixed(2)}</td></tr>`).join("");let er={Konu:0,Dikkat:0,İşlem:0,Yöntem:0,Süre:0};D.forEach(x=>{if(x.e)er[x.e]++});document.getElementById("wt").innerHTML="<tr><th>Hata Türü</th><th>Sayı</th></tr>"+Object.entries(er).map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join("");let srcMap={};D.forEach(x=>{let k=x.sourceName||x.source||"Kaynak belirtilmemiş";srcMap[k]??={q:0,c:0,w:0};srcMap[k].q+=x.q;srcMap[k].c+=x.c;srcMap[k].w+=x.w});
+let srcRows=Object.entries(srcMap).map(([k,v])=>`<tr><td>${k}</td><td>${v.q}</td><td>${v.c}</td><td>${v.w}</td><td>${v.q?(v.c/v.q*100).toFixed(0)+"%":"—"}</td></tr>`).join("");
+document.getElementById("rp").innerHTML=`<p><b>${D.reduce((a,x)=>a+x.q,0)}</b> soru • <b>${(D.reduce((a,x)=>a+x.m,0)/60).toFixed(1)}</b> saat • <b>${E.length}</b> deneme</p><h3>Kaynak Kitap Performansı</h3><table><tr><th>Kaynak</th><th>Soru</th><th>Doğru</th><th>Yanlış</th><th>Başarı</th></tr>${srcRows}</table>`;draw()}
+function draw(){let c=document.getElementById("chart"),x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);let a=E.slice().reverse();if(!a.length){x.fillText("Deneme girdikçe grafik oluşacak.",20,30);return}let v=a.map(z=>z.type==="TYT"?z.tyt:z.ayt),mx=Math.max(100,...v);x.beginPath();v.forEach((n,i)=>{let px=40+i*820/Math.max(1,v.length-1),py=245-n/mx*190;i?x.lineTo(px,py):x.moveTo(px,py);x.fillText(n.toFixed(1),px-10,py-8)});x.stroke()}
+render();
+</script></body></html>
